@@ -1,0 +1,18 @@
+# Environment variables (NEVER commit real keys)
+.env
+.env.local
+
+# Python / FastAPI
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / Vue
+node_modules/
+dist/
+.vite/
+
+# OS & Editor
+.DS_Store
+.vscode/
