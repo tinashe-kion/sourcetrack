@@ -4,7 +4,7 @@ Add your name, role, folder ownership, and GitHub handle below during our kickof
 
 | Role | Name | GitHub Handle | Primary Folder(s) |
 |---|---|---|---|
-| Person 1 (Frontend) | | | `/frontend/` |
+| Tinashe Chikwava (Frontend) | | | `/frontend/` |
 | Person 2 (Backend) | | | `/backend/` |
 | Person 3 (DB & MCP) | | | `/backend/db/`, `/mcp-server/` |
 | Person 4 (AI & Skills) | | | `/ai/`, `/skills/` |
