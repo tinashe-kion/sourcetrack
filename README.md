@@ -46,10 +46,3 @@ Shared files need extra care. Edits to docs/, backend/db/, or docker-compose.yml
 No secrets in Git, ever. Put real API keys in .env (which is gitignored), never .env.example.
 
 
-Commit and merge this branch via PR (using your admin bypass) before the call starts:
-```bash
-git add README.md docs/team.md
-git commit -m "Add team workflow, rules, and practice roster"
-git push -u origin docs/team-workflow-and-rules
-
-
