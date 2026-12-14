@@ -6,6 +6,6 @@ Add your name, role, folder ownership, and GitHub handle below during our kickof
 |---|---|---|---|
 | Tinashe Chikwava (Frontend) | | | `/frontend/` |
 | Person 2 (Backend) | | | `/backend/` |
-| Person 3 (DB & MCP) | | | `/backend/db/`, `/mcp-server/` |
+| Lesedi Mathuloe | | | `/backend/db/`, `/mcp-server/` |
 | Person 4 (AI & Skills) | | | `/ai/`, `/skills/` |
 | Person 5 (Agent SDK) | | | `/agent/` |
