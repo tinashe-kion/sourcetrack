@@ -11,6 +11,7 @@ const props = defineProps({
 
 const question = ref('')
 const isQuerying = ref(false)
+const queryError = ref('')
 const result = ref(null)
 const activeCitationId = ref(null)
 
@@ -55,10 +56,13 @@ const highlightedParagraph = computed(() => {
 async function handleAsk() {
   if (!question.value.trim()) return
   isQuerying.value = true
+  queryError.value = ''
   try {
     const response = await askQuestion(question.value, props.sources)
     result.value = response
     activeCitationId.value = response.citations[0]?.id || null
+  } catch (err) {
+    queryError.value = err.message || 'Failed to fetch answer from backend.'
   } finally {
     isQuerying.value = false
   }
@@ -88,6 +92,8 @@ function selectCitation(citation) {
         {{ isQuerying ? 'Analyzing...' : 'Ask AI' }}
       </button>
     </form>
+
+    <p v-if="queryError" class="error-banner">{{ queryError }}</p>
 
     <!-- Two-Column Answer + Highlighted Source Inspector -->
     <div v-if="result" class="results-grid">
@@ -172,6 +178,11 @@ function selectCitation(citation) {
 .ask-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+.error-banner {
+  color: #dc2626;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
 }
 .results-grid {
   display: grid;
