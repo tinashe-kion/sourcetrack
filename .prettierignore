@@ -1,0 +1,6 @@
+node_modules
+dist
+.venv
+__pycache__
+*.min.js
+package-lock.json

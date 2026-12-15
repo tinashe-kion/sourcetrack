@@ -45,13 +45,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "marker",
-        "doc_id",
-        "chunk_id",
-        "start_offset",
-        "end_offset"
-      ],
+      "required": ["marker", "doc_id", "chunk_id", "start_offset", "end_offset"],
       "title": "Citation",
       "type": "object"
     }
@@ -87,10 +81,7 @@
       "title": "Refusal Reason"
     }
   },
-  "required": [
-    "answer",
-    "supported"
-  ],
+  "required": ["answer", "supported"],
   "title": "Answer",
   "type": "object"
 }

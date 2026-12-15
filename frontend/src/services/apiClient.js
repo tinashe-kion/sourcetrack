@@ -15,9 +15,7 @@ export async function apiRequest(path, options = {}) {
   try {
     response = await fetch(url, options)
   } catch {
-    throw new Error(
-      `Cannot reach backend server at ${API_BASE_URL}. Make sure FastAPI is running.`,
-    )
+    throw new Error(`Cannot reach backend server at ${API_BASE_URL}. Make sure FastAPI is running.`)
   }
 
   if (!response.ok) {
@@ -26,9 +24,7 @@ export async function apiRequest(path, options = {}) {
       const errBody = await response.json()
       if (errBody?.detail) {
         message =
-          typeof errBody.detail === 'string'
-            ? errBody.detail
-            : JSON.stringify(errBody.detail)
+          typeof errBody.detail === 'string' ? errBody.detail : JSON.stringify(errBody.detail)
       }
     } catch {
       // Fallback to status text if response is not JSON

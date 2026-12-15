@@ -6,11 +6,11 @@ services:
       POSTGRES_PASSWORD: sourcetrack
       POSTGRES_DB: sourcetrack
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sourcetrack -d sourcetrack"]
+      test: ['CMD-SHELL', 'pg_isready -U sourcetrack -d sourcetrack']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -22,7 +22,7 @@ services:
       SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me-dev-secret-0123456789}
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
     ports:
-      - "8000:8000"
+      - '8000:8000'
     depends_on:
       db:
         condition: service_healthy
