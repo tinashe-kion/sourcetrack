@@ -1,0 +1,55 @@
+{
+  "properties": {
+    "marker": {
+      "description": "Number used inline in the answer text, e.g. [1]",
+      "title": "Marker",
+      "type": "integer"
+    },
+    "doc_id": {
+      "title": "Doc Id",
+      "type": "integer"
+    },
+    "chunk_id": {
+      "title": "Chunk Id",
+      "type": "integer"
+    },
+    "page": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "1-based page, null for DOCX/TXT/MD",
+      "title": "Page"
+    },
+    "start_offset": {
+      "description": "Start index into the document's full_text",
+      "title": "Start Offset",
+      "type": "integer"
+    },
+    "end_offset": {
+      "description": "End index (exclusive) into the document's full_text",
+      "title": "End Offset",
+      "type": "integer"
+    },
+    "quote": {
+      "default": "",
+      "description": "The cited passage text",
+      "title": "Quote",
+      "type": "string"
+    }
+  },
+  "required": [
+    "marker",
+    "doc_id",
+    "chunk_id",
+    "start_offset",
+    "end_offset"
+  ],
+  "title": "Citation",
+  "type": "object"
+}
