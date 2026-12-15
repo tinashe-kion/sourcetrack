@@ -36,15 +36,7 @@
       "type": "string"
     }
   },
-  "required": [
-    "id",
-    "document_id",
-    "chunk_index",
-    "page",
-    "start_offset",
-    "end_offset",
-    "text"
-  ],
+  "required": ["id", "document_id", "chunk_index", "page", "start_offset", "end_offset", "text"],
   "title": "ChunkOut",
   "type": "object"
 }

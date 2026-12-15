@@ -33,8 +33,7 @@ const answerSegments = computed(() => {
 const activeCitation = computed(() => {
   if (!result.value?.citations?.length) return null
   return (
-    result.value.citations.find((c) => c.id === activeCitationId.value) ||
-    result.value.citations[0]
+    result.value.citations.find((c) => c.id === activeCitationId.value) || result.value.citations[0]
   )
 })
 
@@ -140,7 +139,9 @@ function selectCitation(citation) {
 
         <div class="passage-box">
           <p class="passage-text">
-            {{ highlightedParagraph.before }}<mark class="highlight">{{ highlightedParagraph.match }}</mark>{{ highlightedParagraph.after }}
+            {{ highlightedParagraph.before
+            }}<mark class="highlight">{{ highlightedParagraph.match }}</mark
+            >{{ highlightedParagraph.after }}
           </p>
         </div>
       </div>
