@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import SourceUploader from '@/components/SourceUploader.vue'
+import CitationViewer from '@/components/CitationViewer.vue'
 import { fetchSources } from '@/services/sourceService'
 
 const sources = ref([])
@@ -17,28 +18,32 @@ function handleSourceAdded(newSource) {
 </script>
 
 <template>
-  <div class="workspace-grid">
-    <div>
-      <h2>Add Sources</h2>
-      <SourceUploader @source-added="handleSourceAdded" />
+  <div>
+    <div class="workspace-grid">
+      <div>
+        <h2>Add Sources</h2>
+        <SourceUploader @source-added="handleSourceAdded" />
+      </div>
+
+      <div>
+        <h2>Uploaded Sources ({{ sources.length }})</h2>
+        <p v-if="isLoading" class="muted">Loading sources...</p>
+
+        <ul v-else class="source-list">
+          <li v-for="src in sources" :key="src.id" class="source-item">
+            <div>
+              <strong>{{ src.title }}</strong>
+              <span class="meta">
+                {{ src.source_type.toUpperCase() }} • {{ src.chunk_count }} chunks
+              </span>
+            </div>
+            <span class="badge">{{ src.status }}</span>
+          </li>
+        </ul>
+      </div>
     </div>
 
-    <div>
-      <h2>Uploaded Sources ({{ sources.length }})</h2>
-      <p v-if="isLoading" class="muted">Loading sources...</p>
-
-      <ul v-else class="source-list">
-        <li v-for="src in sources" :key="src.id" class="source-item">
-          <div>
-            <strong>{{ src.title }}</strong>
-            <span class="meta">
-              {{ src.source_type.toUpperCase() }} • {{ src.chunk_count }} chunks
-            </span>
-          </div>
-          <span class="badge">{{ src.status }}</span>
-        </li>
-      </ul>
-    </div>
+    <CitationViewer :sources="sources" />
   </div>
 </template>
 
