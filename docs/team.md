@@ -8,4 +8,4 @@ Add your name, role, folder ownership, and GitHub handle below during our kickof
 | Diya Lakha (Backend) | | | `/backend/` |
 | Person 3 (DB & MCP) | | | `/backend/db/`, `/mcp-server/` |
 | Tebogo Sebopela (AI & Skills) | | | `/ai/`, `/skills/` |
-| Person 5 (Agent SDK) | | | `/agent/` |
+| Liyabona (Agent SDK) | | | `/agent/` |
