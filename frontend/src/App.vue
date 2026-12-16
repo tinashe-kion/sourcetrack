@@ -22,7 +22,10 @@ import { RouterLink, RouterView } from 'vue-router'
   max-width: 1200px;
   margin: 0 auto;
   padding: 1rem 2rem;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 .top-bar {
   display: flex;

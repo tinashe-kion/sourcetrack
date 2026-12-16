@@ -1,0 +1,42 @@
+{
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "integer"
+    },
+    "document_id": {
+      "title": "Document Id",
+      "type": "integer"
+    },
+    "chunk_index": {
+      "title": "Chunk Index",
+      "type": "integer"
+    },
+    "page": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Page"
+    },
+    "start_offset": {
+      "title": "Start Offset",
+      "type": "integer"
+    },
+    "end_offset": {
+      "title": "End Offset",
+      "type": "integer"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": ["id", "document_id", "chunk_index", "page", "start_offset", "end_offset", "text"],
+  "title": "ChunkOut",
+  "type": "object"
+}

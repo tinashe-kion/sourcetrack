@@ -1,0 +1,31 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: sourcetrack
+      POSTGRES_PASSWORD: sourcetrack
+      POSTGRES_DB: sourcetrack
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U sourcetrack -d sourcetrack']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://sourcetrack:sourcetrack@db:5432/sourcetrack
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me-dev-secret-0123456789}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - '8000:8000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -2,6 +2,6 @@
 
 ## How did you test it?
 
-## Related issue: Closes #
+## Related issue: Closes
 
 ## Exam concept covered (if any):

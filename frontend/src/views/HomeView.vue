@@ -1,44 +1,60 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import SourceUploader from '@/components/SourceUploader.vue'
+import CitationViewer from '@/components/CitationViewer.vue'
 import { fetchSources } from '@/services/sourceService'
 
 const sources = ref([])
 const isLoading = ref(true)
+const loadError = ref('')
 
 onMounted(async () => {
-  sources.value = await fetchSources()
-  isLoading.value = false
+  try {
+    sources.value = await fetchSources()
+  } catch (err) {
+    loadError.value = err.message || 'Failed to load sources.'
+  } finally {
+    isLoading.value = false
+  }
 })
 
 function handleSourceAdded(newSource) {
+  loadError.value = ''
   sources.value = [newSource, ...sources.value]
 }
 </script>
 
 <template>
-  <div class="workspace-grid">
-    <div>
-      <h2>Add Sources</h2>
-      <SourceUploader @source-added="handleSourceAdded" />
+  <div>
+    <div class="workspace-grid">
+      <div>
+        <h2>Add Sources</h2>
+        <SourceUploader @source-added="handleSourceAdded" />
+      </div>
+
+      <div>
+        <h2>Uploaded Sources ({{ sources.length }})</h2>
+        <p v-if="isLoading" class="muted">Loading sources...</p>
+        <p v-else-if="loadError" class="error-banner">{{ loadError }}</p>
+        <p v-else-if="!sources.length" class="muted">
+          No sources uploaded yet. Add a document or note on the left.
+        </p>
+
+        <ul v-else class="source-list">
+          <li v-for="src in sources" :key="src.id" class="source-item">
+            <div>
+              <strong>{{ src.title }}</strong>
+              <span class="meta">
+                {{ src.source_type.toUpperCase() }} • {{ src.chunk_count }} chunks
+              </span>
+            </div>
+            <span class="badge">{{ src.status }}</span>
+          </li>
+        </ul>
+      </div>
     </div>
 
-    <div>
-      <h2>Uploaded Sources ({{ sources.length }})</h2>
-      <p v-if="isLoading" class="muted">Loading sources...</p>
-
-      <ul v-else class="source-list">
-        <li v-for="src in sources" :key="src.id" class="source-item">
-          <div>
-            <strong>{{ src.title }}</strong>
-            <span class="meta">
-              {{ src.source_type.toUpperCase() }} • {{ src.chunk_count }} chunks
-            </span>
-          </div>
-          <span class="badge">{{ src.status }}</span>
-        </li>
-      </ul>
-    </div>
+    <CitationViewer :sources="sources" />
   </div>
 </template>
 
@@ -86,5 +102,9 @@ function handleSourceAdded(newSource) {
 }
 .muted {
   color: #6b7280;
+}
+.error-banner {
+  color: #dc2626;
+  font-size: 0.875rem;
 }
 </style>
