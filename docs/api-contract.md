@@ -21,6 +21,7 @@
 | 413    | File larger than 10 MB                                                         |
 | 415    | Unsupported file type (allowed: PDF, DOCX, TXT, MD)                            |
 | 422    | Malformed request body, or a file that cannot be read (corrupt or scanned PDF) |
+| 502    | The AI could not produce a summary (only `GET /documents/{id}/summary`)        |
 
 ## Endpoints
 
@@ -40,6 +41,7 @@ Response `201` (register) / `200` (login): `{"access_token": "...", "token_type"
 | `GET /documents/{id}`                   | One document including `full_text` (used by the citation viewer)                            | `200` DocumentDetail   |
 | `GET /documents/{id}/chunks`            | All chunks of a document                                                                    | `200` list of Chunk    |
 | `GET /documents/{id}/chunks/{chunk_id}` | One chunk                                                                                   | `200` Chunk            |
+| `GET /documents/{id}/summary`           | AI summary with key findings (see Summary below)                                            | `200` Summary          |
 | `PUT /documents/{id}/tags`              | Replace tags. JSON `{"tags": ["a", "b"]}`                                                   | `200` Document         |
 | `DELETE /documents/{id}`                | Delete a document and its chunks                                                            | `204` (no body)        |
 
@@ -77,6 +79,7 @@ Response `201` (register) / `200` (login): `{"access_token": "...", "token_type"
 
 `page` is a 1-based page number for PDFs and `null` for DOCX, TXT and MD (they have no pages).
 Guarantee: `document.full_text.slice(start_offset, end_offset) === chunk.text`.
+Chunks are up to 1500 characters with a 200-character overlap, and never cross a page.
 
 ### Query
 
@@ -115,6 +118,43 @@ When the documents do not support an answer the API still returns `200` with `"s
 }
 ```
 
+### Summary
+
+`GET /documents/{id}/summary`: returns a summary of one of my documents, with key findings. Every finding has citations in the same format as `/query`. Needs the Bearer token.
+
+Response `200` (a **Summary**):
+
+```json
+{
+  "doc_id": 16,
+  "summary": "A short summary of the document.",
+  "key_findings": [
+    {
+      "statement": "The capital of Lesotho is Maseru.",
+      "citations": [
+        {
+          "marker": 1,
+          "doc_id": 16,
+          "chunk_id": 30,
+          "page": null,
+          "start_offset": 0,
+          "end_offset": 190,
+          "quote": "The capital of Lesotho is Maseru. ..."
+        }
+      ]
+    }
+  ]
+}
+```
+
+| Status | When                                               |
+| ------ | -------------------------------------------------- |
+| `401`  | Missing or invalid token                           |
+| `404`  | Document does not exist or belongs to someone else |
+| `502`  | The AI could not produce a summary. Try again.     |
+
+Each call asks the AI model, so it can take a few seconds.
+
 ### Health
 
 `GET /health` returns `{"status": "ok"}` (no token needed).
@@ -142,6 +182,5 @@ Every citation has: `marker`, `doc_id`, `chunk_id`, `page` (nullable), `start_of
 
 ## Not built yet
 
-- Summaries and key findings endpoints (shape `Summary` exists in `ai_schemas.py`; to be agreed with Person 4).
 - URL sources, OCR for scanned PDFs.
 - `/query` currently uses a simple keyword placeholder until Person 3 (hybrid search) and Person 4 (DeepSeek) plug in. The response shape will not change.

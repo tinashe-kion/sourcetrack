@@ -29,7 +29,7 @@ A document is a file or pasted text that has been uploaded and processed.
 
 ## 2. Chunk
 
-A document is cut into chunks of up to 1000 characters with a 150-character overlap. A chunk never crosses a page.
+A document is cut into chunks of up to 1500 characters with a 200-character overlap. A chunk never crosses a page.
 
 ```json
 {

@@ -41,7 +41,7 @@ def _split_spans(text: str, max_chars: int, overlap: int) -> list[tuple[int, int
 
 
 def chunk_pages(
-    pages: list[tuple[int | None, str]], max_chars: int = 1000, overlap: int = 150
+    pages: list[tuple[int | None, str]], max_chars: int = 1500, overlap: int = 200
 ) -> tuple[str, list[ChunkData]]:
     """Return (full_text, chunks). Invariant: full_text[c.start_offset:c.end_offset] == c.text.
     Chunks never cross page boundaries, so each chunk has exactly one page number."""
