@@ -128,7 +128,7 @@ def fetch_passage(chunk_id: str) -> dict:
         raise ValueError(f"No chunk found with id {chunk_id}")
     return {"text": row["content"], "citation": _citation(row)}
 
-<<<<<<< HEAD
+
 @mcp.resource("sources://documents")
 def documents_resource() -> str:
     """Metadata for every document in the library (JSON)."""
@@ -178,8 +178,7 @@ def answer_with_citations(question: str) -> str:
         "If the passages do not support an answer, say so and do not guess."
     )
 
-=======
->>>>>>> origin/main
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -193,3 +192,13 @@ if __name__ == "__main__":
         mcp.settings.port = args.port
     mcp.run(transport=args.transport)
 
+#this is a simple server that implements the MCP 
+# interface for SourceTrack. It provides tools to list sources, 
+# search citations, and fetch passages, as well as 
+# resources for documents and a prompt template for answering questions with citations. 
+# The server can run over stdio or SSE (HTTP) transport.
+# how this works: the server connects to a PostgreSQL database, 
+# retrieves documents and chunks, and exposes them through the MCP interface. 
+# The tools allow clients to interact with the data, 
+# while the resources provide structured access to document metadata. 
+# The prompt template guides users in generating answers based on cited sources.
