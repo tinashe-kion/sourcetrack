@@ -3,6 +3,7 @@
 Run over stdio (default):   python server.py
 Run over SSE (HTTP):        python server.py --transport sse --port 8000
 """
+import json 
 import argparse
 import os
 
@@ -128,6 +129,57 @@ def fetch_passage(chunk_id: str) -> dict:
     return {"text": row["content"], "citation": _citation(row)}
 
 
+@mcp.resource("sources://documents")
+def documents_resource() -> str:
+    """Metadata for every document in the library (JSON)."""
+    return json.dumps(list_sources(), indent=2)
+
+
+@mcp.resource("sources://documents/{document_id}")
+def document_resource(document_id: str) -> str:
+    """Metadata for one document, including how many chunks it has (JSON)."""
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        row = conn.execute(
+            """
+            SELECT d.id, d.filename, d.file_type, d.size_bytes, d.tags,
+                   d.uploaded_at,
+                   (SELECT count(*) FROM chunks c WHERE c.document_id = d.id)
+                       AS chunk_count
+            FROM documents d
+            WHERE d.id = %s::uuid
+            """,
+            (document_id,),
+        ).fetchone()
+
+    if row is None:
+        raise ValueError(f"No document found with id {document_id}")
+    return json.dumps(
+        {
+            "id": str(row["id"]),
+            "filename": row["filename"],
+            "file_type": row["file_type"],
+            "size_bytes": row["size_bytes"],
+            "tags": row["tags"],
+            "uploaded_at": row["uploaded_at"].isoformat(),
+            "chunk_count": row["chunk_count"],
+        },
+        indent=2,
+    )
+
+
+@mcp.prompt()
+def answer_with_citations(question: str) -> str:
+    """Prompt template: answer a question using only cited source passages."""
+    return (
+        f"Question: {question}\n\n"
+        "Use the search_citations tool to find source passages. Answer using "
+        "ONLY those passages. After each claim, cite it as "
+        "[filename, page, characters start-end] from the citation metadata. "
+        "If the passages do not support an answer, say so and do not guess."
+    )
+
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--transport", choices=["stdio", "sse"], default="stdio")
@@ -140,3 +192,13 @@ if __name__ == "__main__":
         mcp.settings.port = args.port
     mcp.run(transport=args.transport)
 
+#this is a simple server that implements the MCP 
+# interface for SourceTrack. It provides tools to list sources, 
+# search citations, and fetch passages, as well as 
+# resources for documents and a prompt template for answering questions with citations. 
+# The server can run over stdio or SSE (HTTP) transport.
+# how this works: the server connects to a PostgreSQL database, 
+# retrieves documents and chunks, and exposes them through the MCP interface. 
+# The tools allow clients to interact with the data, 
+# while the resources provide structured access to document metadata. 
+# The prompt template guides users in generating answers based on cited sources.
