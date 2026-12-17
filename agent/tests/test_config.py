@@ -20,3 +20,13 @@ def test_agent_registers_search_hooks():
 
     assert "PreToolUse" in options.hooks
     assert "PostToolUse" in options.hooks
+
+
+def test_agent_runs_on_deepseek(monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
+    options = create_agent_options()
+
+    assert options.env["ANTHROPIC_BASE_URL"] == "https://api.deepseek.com/anthropic"
+    assert options.env["ANTHROPIC_AUTH_TOKEN"] == "test-key"
+    assert options.model.startswith("deepseek")
+    assert all(agent.model == "inherit" for agent in options.agents.values())

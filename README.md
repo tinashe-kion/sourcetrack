@@ -1,5 +1,19 @@
 # SourceTrack
 
+## Run everything with one command
+
+```bash
+python3 main.py
+```
+
+The first run makes a Python 3.12 virtual environment, installs the packages, starts PostgreSQL
+(Postgres.app on a Mac), the backend, the MCP server and the frontend, then opens
+http://localhost:5173. Sign in with **Use the demo account** to see three sample sources.
+Put your DeepSeek key in `.env` (`DEEPSEEK_API_KEY=...`) to turn on the AI features.
+Press Ctrl+C to stop everything. See `docs/architecture.md` for how it all fits together.
+
+Run the tests: `cd backend && ../.venv/bin/python -m pytest`
+
 ## Monorepo Structure
 
 - `frontend/` — Vue app (Person 1)

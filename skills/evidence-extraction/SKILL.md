@@ -33,4 +33,3 @@ JSON: `{"evidence": [{"chunk_id": 12, "quote": "exact words"}]}`. The list is em
 - Never join text from two chunks into one quote.
 - Never add facts that are not in the chunks.
 - Drop any quote that fails a rule above.
-

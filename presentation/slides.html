@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SourceTrack presentation</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #09090b;
+        overflow: hidden;
+      }
+      #stage {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 1920px;
+        height: 1080px;
+        transform-origin: center;
+      }
+      #stage section {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        display: none;
+      }
+      #stage section.on {
+        display: flex;
+      }
+      #count {
+        position: fixed;
+        right: 16px;
+        bottom: 12px;
+        font:
+          14px Inter,
+          Arial,
+          sans-serif;
+        color: #71717a;
+      }
+      section {
+        background: #fafaf9;
+        color: #18181b;
+        font-family: 'Inter', Arial, sans-serif;
+        padding: 128px 128px 160px;
+        display: flex;
+        flex-direction: column;
+        gap: 56px;
+      }
+      section.dark {
+        background: #18181b;
+        color: #fafaf9;
+      }
+      section.accent {
+        background: #047857;
+        color: #fafaf9;
+      }
+      section.panel {
+        background: #f4f4f5;
+      }
+
+      .eyebrow {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #047857;
+      }
+      .dark .eyebrow {
+        color: #6ee7b7;
+      }
+      .accent .eyebrow {
+        color: #d1fae5;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: 'Space Grotesk', Arial, sans-serif;
+        font-size: 160px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        margin: 0;
+        font-family: 'Space Grotesk', Arial, sans-serif;
+        font-size: 64px;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+        max-width: 1560px;
+      }
+      h3 {
+        margin: 0;
+        font-family: 'Space Grotesk', Arial, sans-serif;
+        font-size: 40px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      .lead {
+        margin: 0;
+        font-size: 40px;
+        line-height: 1.35;
+        color: #3f3f46;
+        max-width: 1400px;
+      }
+      .dark .lead {
+        color: #d4d4d8;
+      }
+      .accent .lead {
+        color: #ecfdf5;
+      }
+      .body {
+        margin: 0;
+        font-size: 32px;
+        line-height: 1.4;
+        color: #3f3f46;
+      }
+      .note {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.4;
+        color: #71717a;
+      }
+      .dark .note {
+        color: #a1a1aa;
+      }
+      .accent .note {
+        color: #d1fae5;
+      }
+      .big {
+        margin: 0;
+        font-family: 'Space Grotesk', Arial, sans-serif;
+        font-size: 120px;
+        font-weight: 700;
+        line-height: 1;
+        color: #047857;
+      }
+      .accent .big {
+        color: #fafaf9;
+      }
+
+      .row {
+        display: flex;
+        gap: 40px;
+        align-items: stretch;
+      }
+      .grow {
+        flex: 1;
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .card {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 48px;
+        background: #ffffff;
+        border: 2px solid #e4e4e7;
+        border-radius: 16px;
+      }
+      .card.fact {
+        border-left: 10px solid #047857;
+      }
+      .card.opinion {
+        background: #fffbeb;
+        border-color: #fde68a;
+        border-left: 10px solid #d97706;
+      }
+      .tag {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #047857;
+      }
+      .opinion .tag {
+        color: #b45309;
+      }
+      .quote {
+        margin: 0;
+        font-size: 32px;
+        line-height: 1.45;
+        color: #18181b;
+      }
+      .mark {
+        background: #fef08a;
+      }
+
+      .pill {
+        display: inline-block;
+        margin: 0;
+        padding: 8px 20px;
+        border-radius: 999px;
+        font-size: 24px;
+        font-weight: 600;
+        background: #ecfdf5;
+        color: #047857;
+        border: 2px solid #a7f3d0;
+      }
+      .pill.amber {
+        background: #fffbeb;
+        color: #b45309;
+        border-color: #fde68a;
+      }
+      .pill.grey {
+        background: #f4f4f5;
+        color: #3f3f46;
+        border-color: #d4d4d8;
+      }
+      .pill.blue {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+      }
+      .pills {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .chip {
+        display: inline-block;
+        padding: 0 10px;
+        border: 2px solid #a7f3d0;
+        border-radius: 8px;
+        background: #ecfdf5;
+        color: #047857;
+        font-weight: 600;
+      }
+
+      .source {
+        position: absolute;
+        left: 128px;
+        bottom: 64px;
+        width: 1664px;
+        margin: 0;
+        font-size: 24px;
+        color: #71717a;
+      }
+      .dark .source,
+      .accent .source {
+        color: #a7f3d0;
+      }
+
+      .step {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 48px;
+        background: #ffffff;
+        border: 2px solid #e4e4e7;
+        border-radius: 16px;
+      }
+      .step .num {
+        margin: 0;
+        font-family: 'Space Grotesk', Arial, sans-serif;
+        font-size: 72px;
+        font-weight: 700;
+        color: #047857;
+        line-height: 1;
+      }
+
+      .stat {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 40px 48px;
+        background: #ffffff;
+        border: 2px solid #e4e4e7;
+        border-radius: 16px;
+      }
+
+      table.audit {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 32px;
+      }
+      table.audit th {
+        text-align: left;
+        font-size: 24px;
+        color: #71717a;
+        font-weight: 600;
+        padding: 0 0 16px;
+        border-bottom: 2px solid #e4e4e7;
+      }
+      table.audit td {
+        padding: 8px 0;
+        border-bottom: 2px solid #e4e4e7;
+        color: #18181b;
+      }
+
+      .rise {
+        animation: rise 0.6s ease-out both;
+      }
+      .d1 {
+        animation-delay: 0.15s;
+      }
+      .d2 {
+        animation-delay: 0.3s;
+      }
+      .d3 {
+        animation-delay: 0.45s;
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <section
+        id="cover"
+        class="dark"
+        data-transition="fade"
+        style="justify-content: center; gap: 40px"
+      >
+        <p class="eyebrow">Vacation work project · Team 2</p>
+        <h1 class="rise">SourceTrack</h1>
+        <p class="lead rise d1">
+          Turns a pile of research documents into answers you can check, line by line.
+        </p>
+        <p class="source">[Team member names] · Vue 3, FastAPI, PostgreSQL and DeepSeek</p>
+      </section>
+
+      <section id="problem">
+        <p class="eyebrow">The problem</p>
+        <h2>A smooth summary hides the places where sources disagree.</h2>
+        <div class="row">
+          <div class="stat rise">
+            <p class="big">18%</p>
+            <p class="body">more medication errors on night shifts</p>
+            <p class="note">Durban field study, 2019 · 120 nurses</p>
+          </div>
+          <div class="stat rise d1">
+            <p class="big">2%</p>
+            <p class="body">gap left once staffing is taken into account</p>
+            <p class="note">National survey, 2024 · 4,000 nurses</p>
+          </div>
+          <div class="stat rise d2">
+            <p class="big">61%</p>
+            <p class="body">of reviewed incidents happened on understaffed wards</p>
+            <p class="note">Provincial policy brief, 2022</p>
+          </div>
+        </div>
+        <p class="source">
+          Our three sample sources, written for testing. People, hospitals and figures are
+          fictional.
+        </p>
+      </section>
+
+      <section id="steps" class="panel">
+        <p class="eyebrow">How it works</p>
+        <h2>Three steps take you from a document to a cited answer.</h2>
+        <div class="row">
+          <div class="step rise">
+            <p class="num">1</p>
+            <h3>Upload</h3>
+            <p class="body">
+              PDF, Word, text or Markdown files up to 10 MB, split into passages that keep their
+              page and position.
+            </p>
+          </div>
+          <div class="step rise d1">
+            <p class="num">2</p>
+            <h3>Ask</h3>
+            <p class="body">
+              A question in plain English. DeepSeek answers using only your sources.
+            </p>
+          </div>
+          <div class="step rise d2">
+            <p class="num">3</p>
+            <h3>Verify</h3>
+            <p class="body">
+              Every sentence carries a marker like <span class="chip">1</span> that opens the exact
+              words it came from.
+            </p>
+          </div>
+        </div>
+        <p class="source">In our live test, every AI feature answered in about 2 to 4 seconds.</p>
+      </section>
+
+      <section id="checked" class="accent">
+        <p class="eyebrow">Our core rule</p>
+        <h2>Every quote is checked word for word against the source before you see it.</h2>
+        <div class="row" style="align-items: center">
+          <div class="col" style="flex: 0 0 520px">
+            <p class="big">0</p>
+            <p class="lead">quotes failed the check across 11 live AI features</p>
+          </div>
+          <div class="col grow">
+            <p class="lead">
+              The AI must copy its evidence exactly. Our code then finds that text in the passage.
+              If it isn’t there, the claim is dropped and never shown.
+            </p>
+          </div>
+        </div>
+        <p class="source">Live test with DeepSeek, 17 December 2026</p>
+      </section>
+
+      <section id="facts">
+        <p class="eyebrow">Facts vs. opinions</p>
+        <h2>
+          Facts and opinions are kept apart, so you know what the sources say and what the AI
+          thinks.
+        </h2>
+        <div class="row">
+          <div class="card fact">
+            <p class="tag">Fact · direct quote</p>
+            <p class="quote">
+              Nurses on 12-hour night shifts made 18 percent more medication errors per 100
+              administrations. <span class="chip">1</span>
+            </p>
+            <p class="note">
+              Always has a citation. Labelled by our code as a direct quote, paraphrase or
+              synthesis.
+            </p>
+          </div>
+          <div class="card opinion">
+            <p class="tag">Opinion · AI judgement</p>
+            <p class="quote">
+              The night-shift effect is probably mostly explained by lower staffing.
+            </p>
+            <p class="note">
+              Never has a citation. Shown in amber with a confidence level, so it can’t pass as
+              evidence.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="inspector" class="panel">
+        <p class="eyebrow">Quote in context</p>
+        <h2>Click any citation to see the exact sentence in its paragraph.</h2>
+        <div class="card" style="flex: none">
+          <p class="note">durban-night-shift-field-study-2019.md · characters 1670 to 1746</p>
+          <p class="quote">
+            “Because night shifts in this hospital also had fewer nurses per patient,
+            <span class="mark"
+              >we cannot fully separate the effect of the shift from the effect of staffing</span
+            >. A larger study with direct staffing measures is needed.”
+          </p>
+        </div>
+        <p class="body">
+          One click opens the full document with the quote highlighted, so a reader can check it in
+          seconds.
+        </p>
+      </section>
+
+      <section id="matrix">
+        <p class="eyebrow">Consensus matrix</p>
+        <h2>The matrix shows where sources agree and conflict, instead of averaging them away.</h2>
+        <div class="row">
+          <div class="stat">
+            <p class="big">3</p>
+            <p class="body">agreements</p>
+            <p class="pill">Agree</p>
+          </div>
+          <div class="stat">
+            <p class="big" style="color: #b45309">3</p>
+            <p class="body">contradictions</p>
+            <p class="pill amber">Conflict</p>
+          </div>
+          <div class="stat">
+            <p class="big" style="color: #3f3f46">4</p>
+            <p class="body">method differences</p>
+            <p class="pill grey">Method</p>
+          </div>
+          <div class="stat">
+            <p class="big" style="color: #1d4ed8">2</p>
+            <p class="body">changes over time</p>
+            <p class="pill blue">Over time</p>
+          </div>
+        </div>
+        <p class="body">
+          Example conflict: the 2019 study calls night shifts a major risk; the 2024 survey finds no
+          significant link after adjustment.
+        </p>
+        <p class="source">Live result comparing our three sample sources</p>
+      </section>
+
+      <section id="strength">
+        <p class="eyebrow">Audit and evidence graph</p>
+        <h2>The audit and graph show how strong each conclusion really is.</h2>
+        <div class="row" style="gap: 32px">
+          <div class="card" style="flex: 1.1; padding: 36px 48px; gap: 12px">
+            <h3>Bias audit · 2024 survey</h3>
+            <table class="audit">
+              <tr>
+                <th>Check</th>
+                <th>Result</th>
+              </tr>
+              <tr>
+                <td>Sample</td>
+                <td>OK</td>
+              </tr>
+              <tr>
+                <td>Recency</td>
+                <td>OK</td>
+              </tr>
+              <tr>
+                <td>Scope</td>
+                <td>Concern</td>
+              </tr>
+              <tr>
+                <td>Assumptions</td>
+                <td>Concern</td>
+              </tr>
+              <tr>
+                <td>Framing</td>
+                <td>Concern</td>
+              </tr>
+            </table>
+            <p class="body"><b>Overall reliability: medium</b></p>
+          </div>
+          <div class="card">
+            <h3>Evidence graph</h3>
+            <p class="body">5 conclusions about limiting night shifts:</p>
+            <div class="pills">
+              <p class="pill amber">4 contested</p>
+              <p class="pill grey">1 weak</p>
+            </div>
+            <p class="body">
+              <b>2 bottlenecks:</b> conclusions that rest on a single source, flagged so you know
+              where more evidence is needed.
+            </p>
+            <p class="note">
+              Strength is worked out by our code from the citations, not guessed by the AI.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="practice" class="panel">
+        <p class="eyebrow">Learning tools</p>
+        <h2>Lecturer review and the viva simulator test your own thinking against the evidence.</h2>
+        <div class="row">
+          <div class="card">
+            <h3>Lecturer review</h3>
+            <p class="quote">
+              Draft: “Night shifts <span class="mark">clearly cause</span> more medication errors…
+              The Durban study proves this.”
+            </p>
+            <div class="pills">
+              <p class="pill amber">Verdict: weak</p>
+              <p class="pill grey">4 critiques</p>
+            </div>
+            <p class="note">
+              Overclaim, missing counterargument, unsupported leap, weak evidence. Each one cites
+              the source that shows why.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Viva simulator</h3>
+            <p class="quote">
+              “The Durban study found 18% more errors on nights, while the 2024 survey found no
+              significant link. Which do you trust more, and why?”
+            </p>
+            <p class="note">
+              An examiner asks follow-up questions, scores each answer from 0 to 5, and backs every
+              point with a citation.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="tracking">
+        <p class="eyebrow">From reading to action</p>
+        <h2>Living briefs and sprint tasks turn reading into tracked next steps.</h2>
+        <div class="row">
+          <div class="card">
+            <h3>Sprint task digest</h3>
+            <p class="big">6</p>
+            <p class="body">
+              tasks from our 3 sources: 2 to verify, 2 questions, 1 to read, 1 to write.
+            </p>
+            <p class="note">Each task links to the quote that created it.</p>
+          </div>
+          <div class="card">
+            <h3>Living brief</h3>
+            <div class="pills">
+              <p class="pill grey">v1 · 1 source</p>
+              <p class="pill">v2 · 3 sources</p>
+            </div>
+            <p class="body">
+              Refresh a brief when new sources arrive and see exactly what was added, removed or
+              changed since the last version.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="stack" class="dark">
+        <p class="eyebrow">How it’s built</p>
+        <h2>Built on Vue, FastAPI, PostgreSQL and DeepSeek, and tuned to cost little to run.</h2>
+        <div class="row">
+          <div class="stat" style="background: #27272a; border-color: #3f3f46">
+            <p class="big" style="color: #6ee7b7">91</p>
+            <p class="lead">automated backend tests passing</p>
+          </div>
+          <div class="stat" style="background: #27272a; border-color: #3f3f46">
+            <p class="big" style="color: #6ee7b7">37%</p>
+            <p class="lead">fewer output tokens after tuning</p>
+          </div>
+          <div class="stat" style="background: #27272a; border-color: #3f3f46">
+            <p class="big" style="color: #6ee7b7">~80%</p>
+            <p class="lead">of input tokens served from DeepSeek’s cache on repeat calls</p>
+          </div>
+        </div>
+        <p class="note">One command, <b>python3 main.py</b>, sets up and starts the whole app.</p>
+      </section>
+
+      <section id="demo" class="accent" style="justify-content: center">
+        <p class="eyebrow">Live demo</p>
+        <h2 style="font-size: 96px">Let’s see it working.</h2>
+        <p class="lead">
+          Next for SourceTrack: scanned PDFs, shared team libraries and exporting briefs to Word.
+        </p>
+        <p class="note">Thank you. Questions welcome after the demo.</p>
+      </section>
+    </div>
+    <div id="count"></div>
+    <script>
+      // Simple slide controls: arrow keys, space or click to move. F for full screen.
+      const slides = document.querySelectorAll('#stage section')
+      let current = Number(location.hash.slice(1)) - 1 || 0
+
+      function show(n) {
+        current = Math.max(0, Math.min(slides.length - 1, n))
+        slides.forEach((s, i) => s.classList.toggle('on', i === current))
+        document.getElementById('count').textContent = current + 1 + ' / ' + slides.length
+        location.hash = current + 1
+      }
+
+      function fit() {
+        const scale = Math.min(innerWidth / 1920, innerHeight / 1080)
+        document.getElementById('stage').style.transform =
+          'translate(-50%, -50%) scale(' + scale + ')'
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) show(current + 1)
+        if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) show(current - 1)
+        if (e.key === 'f') document.documentElement.requestFullscreen()
+      })
+      document.addEventListener('click', () => show(current + 1))
+      addEventListener('resize', fit)
+      fit()
+      show(current)
+    </script>
+  </body>
+</html>

@@ -29,7 +29,8 @@ def test_generate_structured_retries_with_the_error_message():
     assert result.answer == "ok" and result.supported is True
     assert len(prompts) == 2
     assert "previous reply was invalid" in prompts[1]
-    assert '"properties"' in prompts[0]  # the JSON schema is included in the prompt
+    assert '"supported":"bool"' in prompts[0]  # a compact JSON shape is included in the prompt
+    assert '"properties"' not in prompts[0]  # but not the long JSON Schema (saves tokens)
 
 
 def test_generate_structured_gives_up_after_the_retries():

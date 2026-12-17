@@ -56,3 +56,47 @@ class Chunk(Base):
     text: Mapped[str] = mapped_column(Text)
 
     document: Mapped["Document"] = relationship(back_populates="chunks")
+
+class Task(Base):
+    """Feature 2: a follow-up task found in a source, linked to the citation that triggered it."""
+
+    __tablename__ = "tasks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(500))
+    kind: Mapped[str] = mapped_column(String(20))  # question | verify | read | write
+    status: Mapped[str] = mapped_column(String(10), default="open")  # open | done
+    citation: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Brief(Base):
+    """Feature 7: a research question whose answer is kept up to date in versions."""
+
+    __tablename__ = "briefs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    question: Mapped[str] = mapped_column(String(2000))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    versions: Mapped[list["BriefVersion"]] = relationship(
+        back_populates="brief",
+        cascade="all, delete-orphan",
+        order_by="BriefVersion.version",
+    )
+
+
+class BriefVersion(Base):
+    __tablename__ = "brief_versions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    brief_id: Mapped[int] = mapped_column(ForeignKey("briefs.id", ondelete="CASCADE"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    document_ids: Mapped[list] = mapped_column(JSON, default=list)
+    content: Mapped[dict] = mapped_column(JSON)  # {"facts": [...], "caveats": [...]}
+    diff: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    brief: Mapped["Brief"] = relationship(back_populates="versions")
