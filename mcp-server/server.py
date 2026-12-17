@@ -3,6 +3,7 @@
 Run over stdio (default):   python server.py
 Run over SSE (HTTP):        python server.py --transport sse --port 8000
 """
+import json 
 import argparse
 import os
 
@@ -126,6 +127,55 @@ def fetch_passage(chunk_id: str) -> dict:
     if row is None:
         raise ValueError(f"No chunk found with id {chunk_id}")
     return {"text": row["content"], "citation": _citation(row)}
+
+@mcp.resource("sources://documents")
+def documents_resource() -> str:
+    """Metadata for every document in the library (JSON)."""
+    return json.dumps(list_sources(), indent=2)
+
+
+@mcp.resource("sources://documents/{document_id}")
+def document_resource(document_id: str) -> str:
+    """Metadata for one document, including how many chunks it has (JSON)."""
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        row = conn.execute(
+            """
+            SELECT d.id, d.filename, d.file_type, d.size_bytes, d.tags,
+                   d.uploaded_at,
+                   (SELECT count(*) FROM chunks c WHERE c.document_id = d.id)
+                       AS chunk_count
+            FROM documents d
+            WHERE d.id = %s::uuid
+            """,
+            (document_id,),
+        ).fetchone()
+
+    if row is None:
+        raise ValueError(f"No document found with id {document_id}")
+    return json.dumps(
+        {
+            "id": str(row["id"]),
+            "filename": row["filename"],
+            "file_type": row["file_type"],
+            "size_bytes": row["size_bytes"],
+            "tags": row["tags"],
+            "uploaded_at": row["uploaded_at"].isoformat(),
+            "chunk_count": row["chunk_count"],
+        },
+        indent=2,
+    )
+
+
+@mcp.prompt()
+def answer_with_citations(question: str) -> str:
+    """Prompt template: answer a question using only cited source passages."""
+    return (
+        f"Question: {question}\n\n"
+        "Use the search_citations tool to find source passages. Answer using "
+        "ONLY those passages. After each claim, cite it as "
+        "[filename, page, characters start-end] from the citation metadata. "
+        "If the passages do not support an answer, say so and do not guess."
+    )
 
 
 if __name__ == "__main__":
