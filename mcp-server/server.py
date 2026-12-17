@@ -128,6 +128,7 @@ def fetch_passage(chunk_id: str) -> dict:
         raise ValueError(f"No chunk found with id {chunk_id}")
     return {"text": row["content"], "citation": _citation(row)}
 
+<<<<<<< HEAD
 @mcp.resource("sources://documents")
 def documents_resource() -> str:
     """Metadata for every document in the library (JSON)."""
@@ -177,6 +178,8 @@ def answer_with_citations(question: str) -> str:
         "If the passages do not support an answer, say so and do not guess."
     )
 
+=======
+>>>>>>> origin/main
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
