@@ -184,3 +184,27 @@ Every citation has: `marker`, `doc_id`, `chunk_id`, `page` (nullable), `start_of
 
 - URL sources, OCR for scanned PDFs.
 - `/query` currently uses a simple keyword placeholder until Person 3 (hybrid search) and Person 4 (DeepSeek) plug in. The response shape will not change.
+
+### Research features (v2)
+
+These endpoints power the 10 research features. The full list, the data model and the
+fact-versus-opinion rules are in `docs/architecture.md`. JSON shapes are in
+`backend/app/research_schemas.py`.
+
+| Method + path                                                                                         | Feature                       |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `POST /research/review`                                                                               | 1. Lecturer / reviewer mode   |
+| `POST /tasks/extract`, `GET /tasks`, `PATCH /tasks/{id}`, `DELETE /tasks/{id}`                        | 2. Research sprint digest     |
+| `POST /research/compare`                                                                              | 3. Consensus matrix           |
+| `GET /documents/{id}` (UI slices `full_text` around the citation)                                     | 4. Quote-in-context inspector |
+| `POST /research/viva`                                                                                 | 5. Viva simulator             |
+| `POST /research/audit`                                                                                | 6. Method and bias audit      |
+| `POST /briefs`, `GET /briefs`, `GET /briefs/{id}`, `POST /briefs/{id}/refresh`, `DELETE /briefs/{id}` | 7. Living briefs              |
+| `POST /research/bridge`                                                                               | 8. External research bridge   |
+| `POST /research/explain`                                                                              | 9. Explain at 3 levels        |
+| `POST /research/graph`                                                                                | 10. Evidence graph            |
+
+Every result keeps **facts** (with checked `citations` and a `grounding` label of
+`direct_quote`, `paraphrase` or `synthesis`) apart from **opinions** (`{text, kind}`, never any
+citations). AI endpoints return `503` when `DEEPSEEK_API_KEY` is missing and `502` when the AI
+reply could not be used. `GET /health` also returns `ai_ready`.

@@ -1,5 +1,11 @@
 import os
 from dataclasses import dataclass
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# Read settings from the .env file in the project root (real environment variables win).
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 
 def _normalise_db_url(url: str) -> str:

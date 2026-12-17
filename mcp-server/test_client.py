@@ -1,35 +1,35 @@
+"""Quick check that the MCP server works.   Run:  python test_client.py you@example.com"""
 import asyncio
 import json
-import os
 import sys
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "postgresql://app:app@localhost:5433/docint"
-)
 
-
-async def main():
-    params = StdioServerParameters(
-        command=sys.executable,
-        args=["server.py"],
-        env={"DATABASE_URL": DATABASE_URL},
-    )
+async def main(email: str):
+    params = StdioServerParameters(command=sys.executable, args=["server.py"])
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
             tools = await session.list_tools()
             print("Tools:", [t.name for t in tools.tools])
 
-            found = await session.call_tool("search_citations", {"query": "revenue"})
-            print("Search:", found.content)
+            sources = await session.call_tool("list_sources", {"email": email})
+            print("Sources:", sources.content[0].text[:300] if sources.content else "none")
 
-            first = json.loads(found.content[0].text)
-            chunk_id = first["citation"]["chunk_id"]
-            passage = await session.call_tool("fetch_passage", {"chunk_id": chunk_id})
-            print("Passage:", passage.content)
+            found = await session.call_tool("search_documents", {"email": email, "query": "study"})
+            results = json.loads(found.content[0].text)["results"]
+            print("Search found", len(results), "passages")
+
+            if results:
+                passage = await session.call_tool(
+                    "fetch_passage", {"email": email, "chunk_id": results[0]["chunk_id"]}
+                )
+                print("Passage:", passage.content[0].text[:200])
+
+            refs = await session.call_tool("search_references", {"query": "shift work"})
+            print("References:", refs.content[0].text[:200])
 
 
-asyncio.run(main())
+asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "demo@sourcetrack.app"))
