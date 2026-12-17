@@ -44,6 +44,90 @@ def list_sources() -> list[dict]:
     ]
 
 
+
+EMBEDDING_DIMS = 384
+
+
+def _citation(row: dict) -> dict:
+    """Citation metadata the frontend uses to highlight the source."""
+    return {
+        "chunk_id": str(row["chunk_id"]),
+        "document_id": str(row["document_id"]),
+        "filename": row["filename"],
+        "page_number": row["page_number"],
+        "char_start": row["char_start"],
+        "char_end": row["char_end"],
+    }
+
+
+@mcp.tool()
+def search_citations(
+    query: str,
+    limit: int = 5,
+    query_embedding: list[float] | None = None,
+) -> list[dict]:
+    """Search the library and return exact source chunks with citation metadata.
+
+    Uses hybrid search (meaning + keywords) when query_embedding (384 numbers)
+    is given, otherwise keyword-only search.
+    """
+    limit = max(1, min(limit, 20))
+
+    if query_embedding is not None:
+        if len(query_embedding) != EMBEDDING_DIMS:
+            raise ValueError(f"query_embedding must have {EMBEDDING_DIMS} numbers")
+        vec = "[" + ",".join(str(x) for x in query_embedding) + "]"
+        sql = """
+            SELECT h.chunk_id, h.document_id, d.filename, h.page_number,
+                   h.char_start, h.char_end, h.content, h.score
+            FROM hybrid_search(%s, %s::vector, %s) h
+            JOIN documents d ON d.id = h.document_id
+            ORDER BY h.score DESC
+        """
+        params = (query, vec, limit)
+    else:
+        sql = """
+            SELECT c.id AS chunk_id, c.document_id, d.filename, c.page_number,
+                   c.char_start, c.char_end, c.content,
+                   ts_rank_cd(c.tsv, q)::float8 AS score
+            FROM chunks c
+            JOIN documents d ON d.id = c.document_id,
+                 websearch_to_tsquery('english', %s) q
+            WHERE c.tsv @@ q
+            ORDER BY score DESC
+            LIMIT %s
+        """
+        params = (query, limit)
+
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        rows = conn.execute(sql, params).fetchall()
+
+    return [
+        {"text": r["content"], "score": r["score"], "citation": _citation(r)}
+        for r in rows
+    ]
+
+
+@mcp.tool()
+def fetch_passage(chunk_id: str) -> dict:
+    """Fetch one exact source chunk by its ID, with citation metadata."""
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+        row = conn.execute(
+            """
+            SELECT c.id AS chunk_id, c.document_id, d.filename, c.page_number,
+                   c.char_start, c.char_end, c.content
+            FROM chunks c
+            JOIN documents d ON d.id = c.document_id
+            WHERE c.id = %s::uuid
+            """,
+            (chunk_id,),
+        ).fetchone()
+
+    if row is None:
+        raise ValueError(f"No chunk found with id {chunk_id}")
+    return {"text": row["content"], "citation": _citation(row)}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--transport", choices=["stdio", "sse"], default="stdio")
